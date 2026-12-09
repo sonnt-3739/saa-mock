@@ -8,10 +8,17 @@ const REDIRECT_BASE = "http://internal.invalid";
 const UNSAFE_REDIRECT_CHARS = /[\u0000-\u001f\u007f\\]/;
 
 export function toSafeRedirectPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || UNSAFE_REDIRECT_CHARS.test(next)) return AFTER_LOGIN_PATH;
-  const url = new URL(next, REDIRECT_BASE);
-  if (url.origin !== REDIRECT_BASE) return AFTER_LOGIN_PATH;
-  return `${url.pathname}${url.search}`;
+  if (!next || !next.startsWith("/") || next.startsWith("//") || UNSAFE_REDIRECT_CHARS.test(next)) {
+    return AFTER_LOGIN_PATH;
+  }
+  try {
+    const url = new URL(next, REDIRECT_BASE);
+    const path = `${url.pathname}${url.search}`;
+    if (url.origin !== REDIRECT_BASE || path.startsWith("//")) return AFTER_LOGIN_PATH;
+    return path;
+  } catch {
+    return AFTER_LOGIN_PATH;
+  }
 }
 
 export function isProtectedPath(pathname: string): boolean {

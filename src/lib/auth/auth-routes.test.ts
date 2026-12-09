@@ -13,6 +13,11 @@ describe("toSafeRedirectPath", () => {
     ["/\t/evil.example", AFTER_LOGIN_PATH],
     ["/\n/evil.example", AFTER_LOGIN_PATH],
     ["/\r/evil.example", AFTER_LOGIN_PATH],
+    ["/.//evil.example", AFTER_LOGIN_PATH],
+    ["/a/..//evil.example", AFTER_LOGIN_PATH],
+    ["/%2e//evil.example", AFTER_LOGIN_PATH],
+    ["//[", AFTER_LOGIN_PATH],
+    ["// %2f", AFTER_LOGIN_PATH],
   ])("falls back to %s → %s for unsafe or empty input", (input, expected) => {
     expect(toSafeRedirectPath(input)).toBe(expected);
   });
