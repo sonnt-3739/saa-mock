@@ -1,10 +1,9 @@
 import type { Locale } from "./locale";
 
-export type PlaceholderPageKey = "awardsInformation" | "sunKudos" | "standards" | "profile" | "rules" | "writeKudos";
+export type PlaceholderPageKey = "sunKudos" | "standards" | "profile" | "rules" | "writeKudos";
 
 const PLACEHOLDER_TITLES: Record<Locale, Record<PlaceholderPageKey, string>> = {
   vi: {
-    awardsInformation: "Awards Information",
     sunKudos: "Sun* Kudos",
     standards: "Tiêu chuẩn chung",
     profile: "Profile",
@@ -12,7 +11,6 @@ const PLACEHOLDER_TITLES: Record<Locale, Record<PlaceholderPageKey, string>> = {
     writeKudos: "Viết KUDOS",
   },
   en: {
-    awardsInformation: "Awards Information",
     sunKudos: "Sun* Kudos",
     standards: "General Standards",
     profile: "Profile",
