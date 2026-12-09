@@ -11,7 +11,15 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: { baseURL, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 1024 } } }],
+  projects: [
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "chromium",
+      testIgnore: /auth\.setup\.ts/,
+      dependencies: ["setup"],
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 1024 } },
+    },
+  ],
   webServer: {
     command: `pnpm exec next dev -H 127.0.0.1 -p ${PORT}`,
     url: baseURL,

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n/locale";
 import type { LoginMessages } from "@/lib/i18n/login-messages";
-import { LanguageSwitcher } from "./language-switcher";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 type LoginHeaderProps = {
   locale: Locale;

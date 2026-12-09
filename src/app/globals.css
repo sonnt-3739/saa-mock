@@ -10,6 +10,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-montserrat), sans-serif;
   --font-alt: var(--font-montserrat-alternates), sans-serif;
+  --font-digital: "Digital Numbers", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 body {

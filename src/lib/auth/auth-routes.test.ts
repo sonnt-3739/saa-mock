@@ -33,12 +33,21 @@ describe("toSafeRedirectPath", () => {
 
 describe("isProtectedPath", () => {
   it.each([
-    ["/todo", true],
-    ["/todo/42", true],
-    ["/todos", false],
+    ["/", true],
+    ["/awards-information", true],
+    ["/profile", true],
+    ["/kudos/new", true],
     ["/login", false],
-    ["/", false],
+    ["/auth/callback", false],
+    ["/login/", false],
+    ["/loginx", true],
   ])("%s → %s", (path, expected) => {
     expect(isProtectedPath(path)).toBe(expected);
+  });
+});
+
+describe("AFTER_LOGIN_PATH", () => {
+  it("lands on the homepage", () => {
+    expect(AFTER_LOGIN_PATH).toBe("/");
   });
 });

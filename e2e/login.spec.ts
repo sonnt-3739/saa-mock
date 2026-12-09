@@ -77,8 +77,8 @@ test.describe("/login", () => {
 });
 
 test.describe("auth redirects", () => {
-  test("signed-out /todo redirects to /login", async ({ page }) => {
-    await page.goto("/todo");
+  test("signed-out / redirects to /login", async ({ page }) => {
+    await page.goto("/");
 
     await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
   });

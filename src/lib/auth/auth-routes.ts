@@ -1,8 +1,8 @@
 export const LOGIN_PATH = "/login";
-export const AFTER_LOGIN_PATH = "/todo";
+export const AFTER_LOGIN_PATH = "/";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 export const LOGIN_ERROR_PATH = `${LOGIN_PATH}?error=auth`;
-export const PROTECTED_PATH_PREFIXES = ["/todo"];
+export const PUBLIC_PATH_PREFIXES = [LOGIN_PATH, AUTH_CALLBACK_PATH];
 
 const REDIRECT_BASE = "http://internal.invalid";
 const UNSAFE_REDIRECT_CHARS = /[\u0000-\u001f\u007f\\]/;
@@ -22,5 +22,5 @@ export function toSafeRedirectPath(next: string | null | undefined): string {
 }
 
 export function isProtectedPath(pathname: string): boolean {
-  return PROTECTED_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return !PUBLIC_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
