@@ -1,4 +1,5 @@
 import type { KudoCardData, KudoHashtag } from "./kudo-board-types";
+import { sanitizeKudoContent } from "./kudo-rich-content";
 import { heroTitleForDistinctSenders, starCountForReceivedKudos } from "./kudo-recognition-levels";
 
 export type KudoFeedRow = {
@@ -24,12 +25,13 @@ export type KudoFeedRow = {
   images: string[];
   heart_count: number;
   liked_by_me: boolean;
+  content_json: unknown;
 };
 
 export const KUDO_FEED_COLUMNS =
   "id,title,content,created_at,is_anonymous,is_sent_by_me,sender_id,sender_name,sender_avatar_url,sender_department," +
   "sender_received_count,sender_distinct_sender_count,receiver_id,receiver_name,receiver_avatar_url,receiver_department," +
-  "receiver_received_count,receiver_distinct_sender_count,hashtags,images,heart_count,liked_by_me";
+  "receiver_received_count,receiver_distinct_sender_count,hashtags,images,heart_count,liked_by_me,content_json";
 
 export function mapKudoFeedRow(row: KudoFeedRow): KudoCardData {
   const hideSender = row.is_anonymous && row.sender_id === null;
@@ -37,6 +39,7 @@ export function mapKudoFeedRow(row: KudoFeedRow): KudoCardData {
     id: row.id,
     title: row.title,
     content: row.content,
+    contentJson: row.content_json == null ? null : sanitizeKudoContent(row.content_json),
     createdAt: row.created_at,
     isAnonymous: row.is_anonymous,
     isSentByMe: row.is_sent_by_me,

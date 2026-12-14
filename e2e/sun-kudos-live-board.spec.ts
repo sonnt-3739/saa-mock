@@ -92,7 +92,7 @@ test.describe("Sun* Kudos live board (signed in)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Hệ thống ghi nhận và cảm ơn" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Hôm nay, bạn muốn gửi lời cảm ơn và ghi nhận đến ai?" }),
-    ).toHaveAttribute("href", "/kudos/new");
+    ).toHaveAttribute("href", /compose=1$/);
     await expect(page.getByRole("searchbox", { name: "Tìm kiếm profile Sunner" })).toBeVisible();
     for (const name of ["HIGHLIGHT KUDOS", "SPOTLIGHT BOARD", "ALL KUDOS"]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();

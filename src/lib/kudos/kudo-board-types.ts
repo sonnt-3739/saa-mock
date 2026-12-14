@@ -1,3 +1,4 @@
+import type { KudoContentDoc } from "./kudo-rich-content";
 import type { HeroTitle } from "./kudo-recognition-levels";
 
 export type KudoPerson = {
@@ -15,6 +16,7 @@ export type KudoCardData = {
   id: string;
   title: string;
   content: string;
+  contentJson: KudoContentDoc | null;
   createdAt: string;
   isAnonymous: boolean;
   isSentByMe: boolean;

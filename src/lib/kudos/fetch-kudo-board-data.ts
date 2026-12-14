@@ -10,6 +10,7 @@ import type {
 } from "./kudo-board-types";
 import { decodeKudoFeedCursor, encodeKudoFeedCursor } from "./kudo-feed-cursor";
 import { KUDO_FEED_COLUMNS, mapKudoFeedRow, type KudoFeedRow } from "./map-kudo-feed-row";
+import { KUDO_IMAGE_BUCKET, signKudoImageUrls } from "./sign-kudo-image-urls";
 
 export const HIGHLIGHT_KUDO_COUNT = 5;
 export const KUDO_FEED_PAGE_SIZE = 10;
@@ -18,6 +19,10 @@ const GIFT_AWARD_COUNT = 10;
 
 function fail(context: string, error: { message: string } | null): never {
   throw new Error(`${context}: ${error?.message ?? "unknown error"}`);
+}
+
+function withSignedImages(supabase: SupabaseClient, kudos: KudoCardData[]): Promise<KudoCardData[]> {
+  return signKudoImageUrls(supabase.storage.from(KUDO_IMAGE_BUCKET), kudos);
 }
 
 function filteredFeed(supabase: SupabaseClient, filters: KudoBoardFilters) {
@@ -49,7 +54,7 @@ export async function fetchHighlightKudos(supabase: SupabaseClient, filters: Kud
     .order("id", { ascending: false })
     .limit(HIGHLIGHT_KUDO_COUNT);
   if (error) fail("highlight kudos", error);
-  return (data as unknown as KudoFeedRow[]).map(mapKudoFeedRow);
+  return withSignedImages(supabase, (data as unknown as KudoFeedRow[]).map(mapKudoFeedRow));
 }
 
 export async function fetchKudoFeedPage(
@@ -72,7 +77,7 @@ export async function fetchKudoFeedPage(
   const last = pageRows.at(-1);
   const nextCursor =
     rows.length > KUDO_FEED_PAGE_SIZE && last ? encodeKudoFeedCursor({ createdAt: last.created_at, id: last.id }) : null;
-  return { items: pageRows.map(mapKudoFeedRow), nextCursor };
+  return { items: await withSignedImages(supabase, pageRows.map(mapKudoFeedRow)), nextCursor };
 }
 
 export async function fetchSpotlight(supabase: SupabaseClient): Promise<SpotlightData> {

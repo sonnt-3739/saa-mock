@@ -4,12 +4,13 @@ import type { KudosBoardMessages } from "@/lib/i18n/kudos-board-messages";
 
 type KudosHeroProps = {
   messages: KudosBoardMessages;
+  composeHref: string;
 };
 
 const pillClass =
   "flex h-[72px] items-center gap-4 rounded-[68px] border border-[#998C5F] bg-[#FFEA9E]/10 px-4 text-base leading-6 font-bold tracking-[0.15px] text-white transition-[background-color,transform] duration-200 ease-out hover:bg-[#FFEA9E]/20 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFEA9E]";
 
-export function KudosHero({ messages }: KudosHeroProps) {
+export function KudosHero({ messages, composeHref }: KudosHeroProps) {
   return (
     <section className="relative isolate">
       <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[512px]">
@@ -38,7 +39,7 @@ export function KudosHero({ messages }: KudosHeroProps) {
           />
         </div>
         <div className="flex flex-col gap-4 xl:flex-row xl:gap-8">
-          <Link href="/kudos/new" className={`${pillClass} xl:w-[738px] xl:shrink-0`}>
+          <Link href={composeHref} scroll={false} className={`${pillClass} xl:w-[738px] xl:shrink-0`}>
             <Image src="/sun-kudos/icon-pen.svg" alt="" width={24} height={24} className="shrink-0" />
             <span>{messages.writePrompt}</span>
           </Link>

@@ -6,7 +6,7 @@ const row: KudoFeedRow = {
   is_sent_by_me: false, sender_id: "s1", sender_name: "Sender", sender_avatar_url: "/a.png", sender_department: "CEVC1",
   sender_received_count: 20, sender_distinct_sender_count: 5, receiver_id: "r1", receiver_name: "Receiver",
   receiver_avatar_url: null, receiver_department: "CEVC2", receiver_received_count: 9, receiver_distinct_sender_count: 21,
-  hashtags: [{ id: 1, label: "Toàn diện" }], images: ["/p.png"], heart_count: 3, liked_by_me: true,
+  hashtags: [{ id: 1, label: "Toàn diện" }], images: ["/p.png"], heart_count: 3, liked_by_me: true, content_json: null,
 };
 
 describe("mapKudoFeedRow", () => {
@@ -29,5 +29,21 @@ describe("mapKudoFeedRow", () => {
     const card = mapKudoFeedRow({ ...row, hashtags: null as never, images: null as never });
     expect(card.hashtags).toEqual([]);
     expect(card.images).toEqual([]);
+  });
+
+  it("sanitizes content_json and drops unsafe links", () => {
+    const content_json = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "x", marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }] }] }],
+    };
+    expect(mapKudoFeedRow({ ...row, content_json }).contentJson).toEqual({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "x" }] }],
+    });
+  });
+
+  it("has no rich content for legacy rows", () => {
+    expect(mapKudoFeedRow(row).contentJson).toBeNull();
+    expect(mapKudoFeedRow({ ...row, content_json: "<b>x</b>" }).contentJson).toBeNull();
   });
 });

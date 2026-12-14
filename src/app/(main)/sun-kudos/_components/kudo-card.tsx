@@ -12,6 +12,7 @@ import { KudoCardPerson } from "./kudo-card-person";
 import { KudoCopyLinkButton } from "./kudo-copy-link-button";
 import { KudoHashtagChips } from "./kudo-hashtag-chips";
 import { KudoHeartButton } from "./kudo-heart-button";
+import { KudoRichContentView } from "./kudo-rich-content-view";
 
 type KudoCardProps = {
   kudo: KudoCardData;
@@ -53,14 +54,14 @@ export function KudoCard({ kudo, variant, messages, locale, filters }: KudoCardP
           {isFeed && kudo.isSentByMe ? <KudoPenIcon className="size-8 shrink-0 p-1 text-[#00101A]" /> : null}
         </div>
 
-        <Link
-          href={detailHref}
-          className={`block rounded-xl border border-[#FFEA9E] bg-[#FFEA9E]/40 px-4 py-4 text-xl leading-8 font-bold text-[#00101A] transition-[background-color,box-shadow] duration-200 hover:bg-[#FFEA9E]/60 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00101A] sm:px-6 ${isFeed ? "" : "min-h-[120px]"}`}
+        <div
+          className={`relative rounded-xl border border-[#FFEA9E] bg-[#FFEA9E]/40 px-4 py-4 text-xl leading-8 font-bold text-[#00101A] transition-[background-color,box-shadow] duration-200 has-[>a:hover]:bg-[#FFEA9E]/60 motion-reduce:transition-none has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-offset-2 has-[>a:focus-visible]:outline-[#00101A] sm:px-6 ${isFeed ? "" : "min-h-[120px]"}`}
         >
-          <span className={`text-justify break-words ${isFeed ? "line-clamp-5" : "line-clamp-3"}`}>
-            {kudo.content}
-          </span>
-        </Link>
+          <Link href={detailHref} aria-label={`${messages.viewDetail}: ${kudo.title}`} className="absolute inset-0 rounded-xl outline-none" />
+          <div className={`text-justify break-words ${isFeed ? "line-clamp-5" : "line-clamp-3"}`}>
+            {kudo.contentJson ? <KudoRichContentView doc={kudo.contentJson} /> : kudo.content}
+          </div>
+        </div>
 
         {isFeed ? <KudoCardImages images={kudo.images} alt={kudo.title} /> : null}
 

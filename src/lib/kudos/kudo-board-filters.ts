@@ -26,3 +26,17 @@ export function kudoBoardFilterQuery(filters: KudoBoardFilters): string {
   const text = query.toString();
   return text ? `?${text}` : "";
 }
+
+export const KUDO_BOARD_PATH = "/sun-kudos";
+
+export function kudoComposeHref(filters: KudoBoardFilters): string {
+  const query = kudoBoardFilterQuery(filters);
+  return `${KUDO_BOARD_PATH}${query ? `${query}&` : "?"}compose=1`;
+}
+
+export function kudoBoardHrefWithoutCompose(search: string): string {
+  const params = new URLSearchParams(search);
+  params.delete("compose");
+  const text = params.toString();
+  return text ? `${KUDO_BOARD_PATH}?${text}` : KUDO_BOARD_PATH;
+}

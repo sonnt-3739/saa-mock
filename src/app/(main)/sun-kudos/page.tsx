@@ -5,9 +5,11 @@ import { HighlightKudosSection } from "@/app/(main)/sun-kudos/_components/highli
 import { KudoToastProvider } from "@/app/(main)/sun-kudos/_components/kudo-toast-provider";
 import { KudosHero } from "@/app/(main)/sun-kudos/_components/kudos-hero";
 import { SpotlightSection } from "@/app/(main)/sun-kudos/_components/spotlight-section";
+import { WriteKudoLauncher } from "@/app/(main)/sun-kudos/_components/write-kudo/write-kudo-launcher";
 import { LOGIN_PATH } from "@/lib/auth/auth-routes";
 import { getKudosBoardMessages } from "@/lib/i18n/kudos-board-messages";
 import { getRequestLocale } from "@/lib/i18n/get-request-locale";
+import { getWriteKudoMessages } from "@/lib/i18n/write-kudo-messages";
 import {
   fetchHighlightKudos,
   fetchKudoFeedPage,
@@ -16,7 +18,7 @@ import {
   fetchRecentGiftAwards,
   fetchSpotlight,
 } from "@/lib/kudos/fetch-kudo-board-data";
-import { kudoBoardFilterQuery, parseKudoBoardFilters } from "@/lib/kudos/kudo-board-filters";
+import { kudoBoardFilterQuery, kudoComposeHref, parseKudoBoardFilters } from "@/lib/kudos/kudo-board-filters";
 import { createServerSupabaseClient } from "@/lib/supabase/create-server-supabase-client";
 
 export const instant = false;
@@ -50,7 +52,7 @@ export default async function SunKudosPage({ searchParams }: SunKudosPageProps) 
 
   return (
     <KudoToastProvider>
-      <KudosHero messages={messages} />
+      <KudosHero messages={messages} composeHref={kudoComposeHref(filters)} />
       <div className="mt-16 flex flex-col gap-20 pb-24 md:gap-30">
         <HighlightKudosSection
           key={`highlight-${filterKey}`}
@@ -63,7 +65,7 @@ export default async function SunKudosPage({ searchParams }: SunKudosPageProps) 
         />
         <SpotlightSection data={spotlight} messages={messages} locale={locale} />
         <AllKudosSection
-          key={`feed-${filterKey}`}
+          key={`feed-${filterKey}-${firstPage.items[0]?.id ?? "empty"}`}
           initialPage={firstPage}
           filters={filters}
           summary={summary}
@@ -72,6 +74,7 @@ export default async function SunKudosPage({ searchParams }: SunKudosPageProps) 
           locale={locale}
         />
       </div>
+      <WriteKudoLauncher messages={getWriteKudoMessages(locale)} hashtagOptions={options.hashtags} />
     </KudoToastProvider>
   );
 }

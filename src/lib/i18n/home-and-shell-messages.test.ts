@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getAppShellMessages } from "./app-shell-messages";
 import { getHomeMessages } from "./home-messages";
 import { getKudosBoardMessages } from "./kudos-board-messages";
+import { getWriteKudoMessages } from "./write-kudo-messages";
 
 describe.each([
   ["home", getHomeMessages],
   ["app shell", getAppShellMessages],
   ["kudos board", getKudosBoardMessages],
+  ["write kudo", getWriteKudoMessages],
 ] as const)("%s messages", (_name, getMessages) => {
   it("has the same keys and non-empty values in VI and EN", () => {
     const vi = getMessages("vi") as Record<string, unknown>;
