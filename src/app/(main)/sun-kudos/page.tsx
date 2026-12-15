@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AllKudosSection } from "@/app/(main)/sun-kudos/_components/all-kudos-section";
 import { HighlightKudosSection } from "@/app/(main)/sun-kudos/_components/highlight-kudos-section";
+import { KudoHeartStoreProvider } from "@/app/(main)/sun-kudos/_components/kudo-heart-store";
 import { KudoToastProvider } from "@/app/(main)/sun-kudos/_components/kudo-toast-provider";
 import { KudosHero } from "@/app/(main)/sun-kudos/_components/kudos-hero";
 import { SpotlightSection } from "@/app/(main)/sun-kudos/_components/spotlight-section";
@@ -49,32 +50,35 @@ export default async function SunKudosPage({ searchParams }: SunKudosPageProps) 
   ]);
   const messages = getKudosBoardMessages(locale);
   const filterKey = kudoBoardFilterQuery(filters) || "all";
+  const boardKey = `${filterKey}-${firstPage.items[0]?.id ?? "empty"}`;
 
   return (
     <KudoToastProvider>
-      <KudosHero messages={messages} composeHref={kudoComposeHref(filters)} />
-      <div className="mt-16 flex flex-col gap-20 pb-24 md:gap-30">
-        <HighlightKudosSection
-          key={`highlight-${filterKey}`}
-          kudos={highlights}
-          filters={filters}
-          hashtagOptions={options.hashtags}
-          departmentOptions={options.departments}
-          messages={messages}
-          locale={locale}
-        />
-        <SpotlightSection data={spotlight} messages={messages} locale={locale} />
-        <AllKudosSection
-          key={`feed-${filterKey}-${firstPage.items[0]?.id ?? "empty"}`}
-          initialPage={firstPage}
-          filters={filters}
-          summary={summary}
-          giftAwards={giftAwards}
-          messages={messages}
-          locale={locale}
-        />
-      </div>
-      <WriteKudoLauncher messages={getWriteKudoMessages(locale)} hashtagOptions={options.hashtags} />
+      <KudoHeartStoreProvider resetKey={boardKey}>
+        <KudosHero messages={messages} composeHref={kudoComposeHref(filters)} />
+        <div className="mt-16 flex flex-col gap-20 pb-24 md:gap-30">
+          <HighlightKudosSection
+            key={`highlight-${filterKey}`}
+            kudos={highlights}
+            filters={filters}
+            hashtagOptions={options.hashtags}
+            departmentOptions={options.departments}
+            messages={messages}
+            locale={locale}
+          />
+          <SpotlightSection data={spotlight} messages={messages} locale={locale} />
+          <AllKudosSection
+            key={`feed-${boardKey}`}
+            initialPage={firstPage}
+            filters={filters}
+            summary={summary}
+            giftAwards={giftAwards}
+            messages={messages}
+            locale={locale}
+          />
+        </div>
+        <WriteKudoLauncher messages={getWriteKudoMessages(locale)} hashtagOptions={options.hashtags} />
+      </KudoHeartStoreProvider>
     </KudoToastProvider>
   );
 }

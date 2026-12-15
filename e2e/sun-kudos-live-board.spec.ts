@@ -308,6 +308,35 @@ test.describe("Sun* Kudos heart toggle (serial, mutates shared data)", () => {
     await expect.poll(() => countOf(card)).toBe(before);
   });
 
+  test("a kudo shown in Highlight and All Kudos keeps one heart state in both cards", async ({ page }) => {
+    const { kudos } = await data();
+    await page.goto(ROUTE);
+    const next = page.getByTestId("highlight-next");
+    let highlight = highlightCards(page).and(page.locator('[data-active="true"]'));
+    while (await heartOf(highlight).isDisabled()) {
+      await next.click();
+      highlight = highlightCards(page).and(page.locator('[data-active="true"]'));
+    }
+    const kudoId = await highlight.locator("[data-kudo-id]").getAttribute("data-kudo-id");
+    await loadAllKudos(page, kudos.length);
+    const feedCard = allList(page).locator(`[data-kudo-id="${kudoId}"]`);
+    await expect(feedCard).toHaveCount(1);
+    const pressed = (await heartOf(feedCard).getAttribute("aria-pressed")) === "true";
+    const before = await countOf(feedCard);
+
+    await highlight.scrollIntoViewIfNeeded();
+    await heartOf(highlight).click();
+    await expect(heartOf(highlight)).toHaveAttribute("aria-pressed", String(!pressed));
+    await expect(heartOf(feedCard)).toHaveAttribute("aria-pressed", String(!pressed));
+    await expect.poll(() => countOf(feedCard)).toBe(before + (pressed ? -1 : 1));
+
+    await feedCard.scrollIntoViewIfNeeded();
+    await heartOf(feedCard).click();
+    await expect(heartOf(highlight)).toHaveAttribute("aria-pressed", String(pressed));
+    await expect.poll(() => countOf(highlight)).toBe(before);
+    await expect.poll(() => countOf(feedCard)).toBe(before);
+  });
+
   test("the heart is disabled on a kudo the viewer sent", async ({ page }) => {
     const { kudos, me } = await data();
     const mine = kudos.find((k) => k.sender_id === me.id)!;

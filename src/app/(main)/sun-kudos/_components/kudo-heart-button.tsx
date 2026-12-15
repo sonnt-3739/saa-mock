@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { toggleKudoHeart } from "../kudo-board-actions";
+import { setKudoHeart } from "../kudo-board-actions";
 import type { Locale } from "@/lib/i18n/locale";
 import { KudoHeartIcon } from "./kudo-card-icons";
+import { useKudoHeartStore } from "./kudo-heart-store";
 import { useKudoToast } from "./kudo-toast-provider";
 
 type KudoHeartButtonProps = {
@@ -25,27 +25,28 @@ export function KudoHeartButton({
   failedMessage,
   locale,
 }: KudoHeartButtonProps) {
-  const [state, setState] = useState({ liked: initialLiked, count: initialCount });
-  const inFlight = useRef(false);
+  const { states, setState, pending } = useKudoHeartStore();
+  const state = states[kudoId] ?? { liked: initialLiked, count: initialCount };
   const showToast = useKudoToast();
 
   async function toggle() {
-    if (inFlight.current || disabled) return;
-    inFlight.current = true;
+    if (pending.has(kudoId) || disabled) return;
+    pending.add(kudoId);
     const previous = state;
-    setState({ liked: !previous.liked, count: Math.max(0, previous.count + (previous.liked ? -1 : 1)) });
+    const liked = !previous.liked;
+    setState(kudoId, { liked, count: Math.max(0, previous.count + (liked ? 1 : -1)) });
     try {
-      const result = await toggleKudoHeart(kudoId);
-      if (result.ok) setState({ liked: result.liked, count: result.heartCount });
+      const result = await setKudoHeart(kudoId, liked);
+      if (result.ok) setState(kudoId, { liked: result.liked, count: result.heartCount });
       else {
-        setState(previous);
+        setState(kudoId, previous);
         showToast(failedMessage);
       }
     } catch {
-      setState(previous);
+      setState(kudoId, previous);
       showToast(failedMessage);
     } finally {
-      inFlight.current = false;
+      pending.delete(kudoId);
     }
   }
 

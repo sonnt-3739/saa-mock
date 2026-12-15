@@ -75,8 +75,8 @@ describe("kudos database access rules", () => {
       const { error } = await anon.rpc(fn);
       expect(error, fn).not.toBeNull();
     }
-    const rpc = await anon.rpc("toggle_heart", { p_kudo_id: publicKudoId });
-    expect(rpc.error).not.toBeNull();
+    const rpc = await anon.rpc("set_heart", { p_kudo_id: publicKudoId, p_liked: true });
+    expect(rpc.error?.code).toBe("42501");
   });
 
   it("blocks direct reads of kudos and direct writes of hearts", async () => {
@@ -105,25 +105,51 @@ describe("kudos database access rules", () => {
     expect(own.data).toEqual({ sender_id: sender.profileId, is_sent_by_me: true });
   });
 
-  it("toggles a heart on and off and reports the new count", async () => {
-    const on = await viewer.client.rpc("toggle_heart", { p_kudo_id: publicKudoId }).single();
-    expect(on.data).toEqual({ liked: true, heart_count: 1 });
+  const setHeart = (client: SupabaseClient, kudoId: string, liked: boolean) =>
+    client.rpc("set_heart", { p_kudo_id: kudoId, p_liked: liked }).single();
+
+  it("sets a heart idempotently and reports the new count", async () => {
+    expect((await setHeart(viewer.client, publicKudoId, true)).data).toEqual({ liked: true, heart_count: 1 });
+    expect((await setHeart(viewer.client, publicKudoId, true)).data).toEqual({ liked: true, heart_count: 1 });
     const feed = await viewer.client.from("kudo_feed").select("liked_by_me, heart_count").eq("id", publicKudoId).single();
     expect(feed.data).toEqual({ liked_by_me: true, heart_count: 1 });
-    const off = await viewer.client.rpc("toggle_heart", { p_kudo_id: publicKudoId }).single();
-    expect(off.data).toEqual({ liked: false, heart_count: 0 });
+    expect((await setHeart(viewer.client, publicKudoId, false)).data).toEqual({ liked: false, heart_count: 0 });
+    expect((await setHeart(viewer.client, publicKudoId, false)).data).toEqual({ liked: false, heart_count: 0 });
+  });
+
+  it("keeps the first heart's weight when the same heart is set again on a special day", async () => {
+    const before = await heartsReceived(receiver.client);
+    await setHeart(viewer.client, publicKudoId, true);
+    const { error } = await adminClient.from("special_days").insert({ day: todayInVietnam() });
+    expect(error, "today is already a special day; this test would delete it").toBeNull();
+    insertedSpecialDay = true;
+    await setHeart(viewer.client, publicKudoId, true);
+    expect(await heartsReceived(receiver.client)).toBe(before + 1);
+    await adminClient.from("special_days").delete().eq("day", todayInVietnam());
+    insertedSpecialDay = false;
+    await setHeart(viewer.client, publicKudoId, false);
+    expect(await heartsReceived(receiver.client)).toBe(before);
   });
 
   it("refuses a heart from the sender of the kudo, even an anonymous one", async () => {
     for (const id of [publicKudoId, anonymousKudoId]) {
-      const { error } = await sender.client.rpc("toggle_heart", { p_kudo_id: id });
-      expect(error?.code).toBe("42501");
+      for (const liked of [true, false]) {
+        const { error } = await setHeart(sender.client, id, liked);
+        expect(error?.code).toBe("42501");
+      }
     }
   });
 
-  it("rejects an unknown kudo id", async () => {
-    const { error } = await viewer.client.rpc("toggle_heart", { p_kudo_id: "00000000-0000-0000-0000-000000000000" });
-    expect(error?.code).toBe("P0002");
+  it("rejects an unknown kudo id and a missing desired state", async () => {
+    const unknown = await setHeart(viewer.client, "00000000-0000-0000-0000-000000000000", true);
+    expect(unknown.error?.code).toBe("P0002");
+    const missing = await viewer.client.rpc("set_heart", { p_kudo_id: publicKudoId, p_liked: null });
+    expect(missing.error?.code).toBe("22004");
+  });
+
+  it("no longer exposes the old toggle_heart RPC", async () => {
+    const { error } = await viewer.client.rpc("toggle_heart", { p_kudo_id: publicKudoId });
+    expect(error?.code).toBe("PGRST202");
   });
 
   it("credits the receiver 2 hearts on a special day and takes back exactly 2", async () => {
@@ -132,12 +158,12 @@ describe("kudos database access rules", () => {
     expect(error, "today is already a special day; this test would delete it").toBeNull();
     insertedSpecialDay = true;
 
-    await viewer.client.rpc("toggle_heart", { p_kudo_id: publicKudoId });
+    await setHeart(viewer.client, publicKudoId, true);
     expect(await heartsReceived(receiver.client)).toBe(before + 2);
 
     await adminClient.from("special_days").delete().eq("day", todayInVietnam());
     insertedSpecialDay = false;
-    await viewer.client.rpc("toggle_heart", { p_kudo_id: publicKudoId });
+    await setHeart(viewer.client, publicKudoId, false);
     expect(await heartsReceived(receiver.client)).toBe(before);
   });
 
