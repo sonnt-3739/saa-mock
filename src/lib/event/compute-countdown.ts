@@ -20,3 +20,9 @@ export function computeCountdown(target: Date, now: Date): Countdown {
 export function toTwoDigits(value: number): string {
   return String(value).padStart(2, "0");
 }
+
+const MAX_TWO_DIGITS = 99;
+
+export function toCappedTwoDigits(value: number): string {
+  return toTwoDigits(Math.min(value, MAX_TWO_DIGITS));
+}

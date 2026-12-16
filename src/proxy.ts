@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AFTER_LOGIN_PATH, isProtectedPath, LOGIN_PATH } from "@/lib/auth/auth-routes";
+import { resolvePrelaunchRedirect } from "@/lib/auth/prelaunch-gate";
+import { getSiteLaunchAt } from "@/lib/event/site-launch-config";
 import { toSiteUrl } from "@/lib/site-url";
 import { refreshSessionInProxy } from "@/lib/supabase/refresh-session-in-proxy";
 
@@ -12,8 +14,15 @@ function redirectKeepingSession(target: string, sessionResponse: NextResponse) {
 }
 
 export async function proxy(request: NextRequest) {
-  const { response, isSignedIn } = await refreshSessionInProxy(request);
   const { pathname } = request.nextUrl;
+  const prelaunchTarget = resolvePrelaunchRedirect(pathname, new Date(), getSiteLaunchAt());
+  if (prelaunchTarget) {
+    const redirectResponse = NextResponse.redirect(toSiteUrl(prelaunchTarget));
+    redirectResponse.headers.set("Cache-Control", "private, no-store");
+    return redirectResponse;
+  }
+
+  const { response, isSignedIn } = await refreshSessionInProxy(request);
 
   if (!isSignedIn && isProtectedPath(pathname)) return redirectKeepingSession(LOGIN_PATH, response);
   if (isSignedIn && pathname === LOGIN_PATH) return redirectKeepingSession(AFTER_LOGIN_PATH, response);

@@ -1,8 +1,9 @@
 export const LOGIN_PATH = "/login";
 export const AFTER_LOGIN_PATH = "/";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
+export const PRELAUNCH_PATH = "/prelaunch";
 export const LOGIN_ERROR_PATH = `${LOGIN_PATH}?error=auth`;
-export const PUBLIC_PATH_PREFIXES = [LOGIN_PATH, AUTH_CALLBACK_PATH];
+export const PUBLIC_PATH_PREFIXES = [LOGIN_PATH, AUTH_CALLBACK_PATH, PRELAUNCH_PATH];
 
 const REDIRECT_BASE = "http://internal.invalid";
 const UNSAFE_REDIRECT_CHARS = /[\u0000-\u001f\u007f\\]/;

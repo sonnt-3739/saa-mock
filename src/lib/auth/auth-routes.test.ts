@@ -39,6 +39,7 @@ describe("isProtectedPath", () => {
     ["/kudos/new", true],
     ["/login", false],
     ["/auth/callback", false],
+    ["/prelaunch", false],
     ["/login/", false],
     ["/loginx", true],
   ])("%s → %s", (path, expected) => {

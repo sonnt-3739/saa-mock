@@ -1,7 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { E2E_EVENT_START_AT } from "../playwright.config";
+import { formatEventDate } from "../src/lib/event/event-config";
 import { signInTestUser } from "./sign-in-test-user";
 
 const STORAGE_STATE = "e2e/.auth/user.json";
+const EVENT_START_MS = new Date(E2E_EVENT_START_AT).getTime();
 const AWARDS = [
   ["top-talent", "Top Talent"],
   ["top-project", "Top Project"],
@@ -71,7 +74,7 @@ test.describe("homepage (signed in)", () => {
   test("hero: key visual, event info and CTAs", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("img", { name: "Root Further" }).first()).toBeVisible();
-    await expect(page.getByText("17/12/2026")).toBeVisible();
+    await expect(page.getByText(formatEventDate(new Date(EVENT_START_MS)))).toBeVisible();
     await expect(page.getByText("Âu Cơ Art Center")).toBeVisible();
     await expect(page.getByText("Tường thuật trực tiếp qua sóng Livestream")).toBeVisible();
     await expect(page.getByRole("link", { name: /ABOUT AWARDS/ })).toHaveAttribute("href", "/awards-information");
@@ -137,7 +140,7 @@ test.describe("countdown", () => {
   test.use({ storageState: STORAGE_STATE });
 
   test("counts down to the event start and ticks", async ({ page }) => {
-    await page.clock.install({ time: new Date("2026-12-10T10:00:00+07:00") });
+    await page.clock.install({ time: EVENT_START_MS - (7 * 24 * 60 + 8 * 60 + 30) * 60_000 });
     await page.goto("/");
     await expect(page.getByText("Coming soon")).toBeVisible();
     await expect(page.getByTestId("countdown-days")).toHaveText("07");
@@ -148,7 +151,7 @@ test.describe("countdown", () => {
   });
 
   test("shows zeros and hides Coming soon after the event start", async ({ page }) => {
-    await page.clock.install({ time: new Date("2026-12-18T00:00:00+07:00") });
+    await page.clock.install({ time: EVENT_START_MS + 60 * 60_000 });
     await page.goto("/");
     await expect(page.getByTestId("countdown-days")).toHaveText("00");
     await expect(page.getByTestId("countdown-hours")).toHaveText("00");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeCountdown, toTwoDigits } from "./compute-countdown";
+import { computeCountdown, toCappedTwoDigits, toTwoDigits } from "./compute-countdown";
 
 const EVENT = new Date("2026-12-17T18:30:00+07:00");
 
@@ -34,5 +34,11 @@ describe("computeCountdown", () => {
 describe("toTwoDigits", () => {
   it.each([[0, "00"], [7, "07"], [30, "30"], [199, "199"]])("%i → %s", (value, expected) => {
     expect(toTwoDigits(value)).toBe(expected);
+  });
+});
+
+describe("toCappedTwoDigits", () => {
+  it.each([[0, "00"], [7, "07"], [99, "99"], [100, "99"], [365, "99"]])("%i → %s", (value, expected) => {
+    expect(toCappedTwoDigits(value)).toBe(expected);
   });
 });
